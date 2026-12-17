@@ -1,0 +1,49 @@
+{% extends "app/base.html" %}
+{% block title %}Главная{% endblock title %}
+
+{% block content %}
+    <h1>Каталог фильмов</h1>
+    <form method="get">
+        <input type="text" name="search" placeholder="Поиск фильмов..." value="{{ search_text }}">
+        <button type="submit">Поиск</button>
+
+        <select name="rating" onchange="this.form.submit()">
+            <option value="">Без сортировки по рейтингу</option>
+            <option value="rating_desc" {% if rating == "rating_desc" %}selected{% endif %}>Сначала с высоким рейтингом</option>
+            <option value="rating_asc" {% if rating == "rating_asc" %}selected{% endif %}>Сначала с низким рейтингом</option>
+        </select>
+        
+        <select name="age_rating" onchange="this.form.submit()">
+            <option value="">Все возрастные рейтинги</option>
+            <option value="0" {% if age_rating == "0" %}selected{% endif %}>0+</option>
+            <option value="6" {% if age_rating == "6" %}selected{% endif %}>6+</option>
+            <option value="12" {% if age_rating == "12" %}selected{% endif %}>12+</option>
+            <option value="18" {% if age_rating == "18" %}selected{% endif %}>18+</option>
+        </select>
+
+        <a href="{%url 'main' %}">Сбросить фильтры</a>
+    </form>
+    {% for movie in movies %}
+        <div>
+            <h2>{{ movie.title }}</h2>
+            <h2>{{ movie.average_rating|floatformat:1|default:"нет оценок" }}</h2>
+            <p>{{ movie.description }}</p>
+            <p>Год выпуска: {{ movie.release_date }}</p>
+            <p>Продолжительность: {{ movie.duration }} минут</p>
+            <p>Жанр: {{ movie.genre }}</p>
+            <p>Режиссер: {{ movie.director }}</p>
+            <p>{{ movie.get_age_rating_display }}</p>
+            <a href="{% url 'movie_detail' movie.pk %}">Подробнее</a>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'toggle_favorite' movie.id %}">
+                    {% csrf_token %}
+                    <button type="submit">
+                        {% if movie.id in favorite_ids %}★ Убрать из избранного{% else %}☆ В избранное{% endif %}
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Ничего не найдено</p>
+    {% endfor %}
+{% endblock content %}

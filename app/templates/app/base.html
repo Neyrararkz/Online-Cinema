@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Онлайн Кинотеатр{% endblock title %}</title>
+    <link rel="stylesheet" href="{% static 'app/style.css' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'app/img/favicon.svg' %}">
+</head>
+<body>
+    {% if user.is_authenticated %}
+        <span>Здравствуйте, <b>{{ user.username }}</b></span>
+        <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit">Выход</button>
+        </form>
+    {% else %}
+        <span>Вы вошли, как гость</span>
+        <a href="{% url 'login' %}">Вход</a>
+        <a href="{% url 'register' %}">Регистрация</a>
+    {% endif %}
+    <a href="{% url 'main' %}">Каталог фильмов</a>
+    <a href="{% url 'favorites' %}">Избранные</a>
+    <a href="{% url 'statistic' %}">Статистика</a>
+    <a href="{% url 'profile' %}">Личный кабинет</a>
+    {% block content %}{% endblock content %}
+</body>
+</html>

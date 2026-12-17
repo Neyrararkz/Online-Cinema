@@ -1,0 +1,12 @@
+{% extends "app/base.html" %}
+{% block title %}Изменить отзыв{% endblock title %}
+
+{% block content %}
+    <h1>Изменить отзыв на «{{ review.movie.title }}»</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form }}
+        <button type="submit">Сохранить</button>
+    </form>
+    <a href="{% url 'movie_detail' review.movie.pk %}">Отмена</a>
+{% endblock content %}

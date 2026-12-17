@@ -1,0 +1,46 @@
+{% extends "app/base.html" %}
+
+{% block title %}Статистика{% endblock title %}
+
+{% block content %}
+    <h1>Статистика</h1>
+    <p>Общее количество фильмов: {{ movies_count }}</p>
+    <p>Общее количество отзывов: {{ reviews_count }}</p>
+    <p>Средний рейтинг всех фильмов: {{ avg_rating|floatformat:1|default:"нет оценок" }}</p>
+
+    <p>Самая высокая оценка: {{ max_rating|default:"нет оценок" }}</p>
+    <p>Самая низкая оценка: {{ min_rating|default:"нет оценок" }}</p>
+    <p>Общая продолжительность всех фильмов: {{ total_duration|default:0 }} минут</p>
+
+    {% if top_movie %}
+        <p>Самый высоко оценённый фильм: {{ top_movie.title }} ({{ top_movie.avg_rating|floatformat:1 }})</p>
+        <p>Самый низко оценённый фильм: {{ bottom_movie.title }} ({{ bottom_movie.avg_rating|floatformat:1 }})</p>
+    {% else %}
+        <p>Оценок пока нет.</p>
+    {% endif %}
+
+    <p>Среднее количество оценок на фильм: {{ avg_reviews_per_movie|floatformat:1|default:"нет данных" }}</p>
+
+    {% if max_reviews_movie %}
+        <p>Больше всего оценок: {{ max_reviews_movie.title }} ({{ max_reviews_movie.num_reviews }})</p>
+        <p>Меньше всего оценок: {{ min_reviews_movie.title }} ({{ min_reviews_movie.num_reviews }})</p>
+    {% endif %}
+
+    <h2>По жанрам</h2>
+    <table>
+        <tr>
+            <th>Жанр</th>
+            <th>Фильмов</th>
+            <th>Средний рейтинг</th>
+        </tr>
+        {% for genre in genres %}
+            <tr>
+                <td>{{ genre.genre }}</td>
+                <td>{{ genre.movies_in_genre }}</td>
+                <td>{{ genre.genre_avg_rating|floatformat:1|default:"нет оценок" }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="3">Фильмов пока нет.</td></tr>
+        {% endfor %}
+    </table>
+{% endblock content %}

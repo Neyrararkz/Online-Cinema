@@ -1,0 +1,40 @@
+{% extends "app/base.html" %}
+
+{% block title %}Личный кабинет{% endblock title %}
+
+{% block content %}
+    <h1>Личный кабинет</h1>
+    <p>Логин: {{ user.username }}</p>
+    <p>Email: {{ user.email|default:"не указан" }}</p>
+    <p>Дата регистрации: {{ user.date_joined|date:"d.m.Y" }}</p>
+
+    <h2>Ваши отзывы</h2>
+    {% for review in reviews %}
+        <p>
+            <a href="{% url 'movie_detail' review.movie.pk %}">{{ review.movie.title }}</a>:
+            {{ review.rating }}/10 | {{ review.created_at }}
+        </p>
+        <p>{{ review.text }}</p>
+        <a href="{% url 'review_edit' review.pk %}">Изменить</a>
+        <a href="{% url 'review_delete' review.pk %}">Удалить</a>
+    {% empty %}
+        <p>Вы ещё не оставили ни одного отзыва.</p>
+    {% endfor %}
+
+    <h2>Избранное</h2>
+    {% for movie in favorites %}
+        <p><a href="{% url 'movie_detail' movie.pk %}">{{ movie.title }}</a></p>
+    {% empty %}
+        <p>В избранном пока пусто.</p>
+    {% endfor %}
+
+    <h2>История просмотров</h2>
+    {% for item in history %}
+        <p>
+            <a href="{% url 'movie_detail' item.movie.pk %}">{{ item.movie.title }}</a>
+            — {{ item.viewed_at }}
+        </p>
+    {% empty %}
+        <p>Вы ещё не открывали ни одного фильма.</p>
+    {% endfor %}
+{% endblock content %}

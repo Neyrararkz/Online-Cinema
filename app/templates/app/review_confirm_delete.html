@@ -1,0 +1,13 @@
+{% extends "app/base.html" %}
+{% block title %}Удалить отзыв{% endblock title %}
+
+{% block content %}
+    <h1>Удалить отзыв?</h1>
+    <p>Фильм: {{ review.movie.title }}, ваша оценка: {{ review.rating }}/10</p>
+    <p>{{ review.text }}</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Да, удалить</button>
+    </form>
+    <a href="{% url 'profile' %}">Отмена</a>
+{% endblock content %}

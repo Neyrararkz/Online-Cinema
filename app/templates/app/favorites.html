@@ -1,0 +1,16 @@
+{% extends "app/base.html" %}
+{% block title %}Избранные{% endblock title %}
+
+{% block content %}
+    <h1>Ваши избранные фильмы</h1>
+    {% for favorite in favorites %}
+        <h2>{{ favorite.title }}</h2>
+        <p>{{ favorite.description }}</p>
+        <form method="post" action="{% url 'toggle_favorite' favorite.pk %}">
+            {% csrf_token %}
+            <button type="submit">★ Удалить из избранного</button>
+        </form>
+    {% empty %}
+        <p>Вы пока не добавили избранных фильмов</p>
+    {% endfor %}
+{% endblock content %}

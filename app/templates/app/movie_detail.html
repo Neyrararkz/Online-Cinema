@@ -1,0 +1,48 @@
+{% extends "app/base.html" %}
+
+{% block title %}{{ movie.title }}{% endblock title %}
+
+{% block content %}
+    <a href="{% url 'main' %}">←Назад</a>
+    <h1>{{ movie.title }}</h1>
+    <h2>{{ movie.average_rating|floatformat:1|default:"нет оценок" }}</h2>
+    <p>{{ movie.description }}</p>
+    <p>Год выпуска: {{ movie.release_date }}</p>
+    <p>Продолжительность: {{ movie.duration }} минут</p>
+    <p>Жанр: {{ movie.genre }}</p>
+    <p>Режиссер: {{ movie.director }}</p>
+    <p>{{ movie.get_age_rating_display }}</p>
+    <form method="post" action="{% url 'toggle_favorite' movie.pk %}">
+        {% csrf_token %}
+        <button type="submit">
+            {% if is_favorite %}★ Убрать из избранного{% else %}☆ В избранное{% endif %}
+        </button>
+    </form>
+    <form method="post">
+        {% csrf_token %}
+        {{ form }}
+        <button type="submit">Добавить отзыв</button>
+    </form>
+    <p>{{ error }}</p>
+
+    <h3>Отзывы:</h3>
+    <form method="get">
+        <select name="order" onchange="this.form.submit()">
+            <option value="">Без сортировки</option>
+            <option value="rating_desc" {% if order == "rating_desc" %}selected{% endif %}>Сначала высокие</option>
+            <option value="rating_asc" {% if order == "rating_asc" %}selected{% endif %}>Сначала низкие</option>
+            <option value="created_at_desc" {% if order == "created_at_desc" %}selected{% endif %}>Сначала новые</option>
+            <option value="created_at_asc" {% if order    == "created_at_asc" %}selected{% endif %}>Сначала старые</option>
+        </select>
+    </form>
+    {% for review in reviews %}
+        <p>{{ review.user.username }}: {{ review.rating }}/10 | {{ review.created_at }}</p>
+        <p>{{ review.text }}</p>
+        {% if user.is_authenticated and review.user == user %}
+            <a href="{% url 'review_edit' review.pk %}">Изменить</a>
+            <a href="{% url 'review_delete' review.pk %}">Удалить</a>
+        {% endif %}
+    {% empty %}
+        <p>Нет отзывов.</p>
+    {% endfor %}
+{% endblock content %}
