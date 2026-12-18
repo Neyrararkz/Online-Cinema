@@ -3,47 +3,66 @@
 
 {% block content %}
     <h1>Каталог фильмов</h1>
-    <form method="get">
-        <input type="text" name="search" placeholder="Поиск фильмов..." value="{{ search_text }}">
-        <button type="submit">Поиск</button>
 
-        <select name="rating" onchange="this.form.submit()">
-            <option value="">Без сортировки по рейтингу</option>
-            <option value="rating_desc" {% if rating == "rating_desc" %}selected{% endif %}>Сначала с высоким рейтингом</option>
-            <option value="rating_asc" {% if rating == "rating_asc" %}selected{% endif %}>Сначала с низким рейтингом</option>
-        </select>
-        
-        <select name="age_rating" onchange="this.form.submit()">
-            <option value="">Все возрастные рейтинги</option>
-            <option value="0" {% if age_rating == "0" %}selected{% endif %}>0+</option>
-            <option value="6" {% if age_rating == "6" %}selected{% endif %}>6+</option>
-            <option value="12" {% if age_rating == "12" %}selected{% endif %}>12+</option>
-            <option value="18" {% if age_rating == "18" %}selected{% endif %}>18+</option>
-        </select>
-
-        <a href="{%url 'main' %}">Сбросить фильтры</a>
-    </form>
-    {% for movie in movies %}
-        <div>
-            <h2>{{ movie.title }}</h2>
-            <h2>{{ movie.average_rating|floatformat:1|default:"нет оценок" }}</h2>
-            <p>{{ movie.description }}</p>
-            <p>Год выпуска: {{ movie.release_date }}</p>
-            <p>Продолжительность: {{ movie.duration }} минут</p>
-            <p>Жанр: {{ movie.genre }}</p>
-            <p>Режиссер: {{ movie.director }}</p>
-            <p>{{ movie.get_age_rating_display }}</p>
-            <a href="{% url 'movie_detail' movie.pk %}">Подробнее</a>
-            {% if user.is_authenticated %}
-                <form method="post" action="{% url 'toggle_favorite' movie.id %}">
-                    {% csrf_token %}
-                    <button type="submit">
-                        {% if movie.id in favorite_ids %}★ Убрать из избранного{% else %}☆ В избранное{% endif %}
-                    </button>
-                </form>
-            {% endif %}
+    <form method="get" class="filters">
+        <div class="filters-search">
+            <input type="text" name="search" placeholder="Название, режиссёр, жанр…" value="{{ search_text }}">
+            <button type="submit">Найти</button>
         </div>
-    {% empty %}
-        <p>Ничего не найдено</p>
-    {% endfor %}
+        <div class="filters-options">
+            <select name="rating" onchange="this.form.submit()">
+                <option value="">Без сортировки по рейтингу</option>
+                <option value="rating_desc" {% if rating == "rating_desc" %}selected{% endif %}>Сначала с высоким рейтингом</option>
+                <option value="rating_asc" {% if rating == "rating_asc" %}selected{% endif %}>Сначала с низким рейтингом</option>
+            </select>
+
+            <select name="age_rating" onchange="this.form.submit()">
+                <option value="">Все возрастные рейтинги</option>
+                <option value="0" {% if age_rating == "0" %}selected{% endif %}>0+</option>
+                <option value="6" {% if age_rating == "6" %}selected{% endif %}>6+</option>
+                <option value="12" {% if age_rating == "12" %}selected{% endif %}>12+</option>
+                <option value="18" {% if age_rating == "18" %}selected{% endif %}>18+</option>
+            </select>
+
+            <a class="button button-ghost" href="{% url 'main' %}">Сбросить фильтры</a>
+        </div>
+    </form>
+
+    <div class="movie-list">
+        {% for movie in movies %}
+            <article class="movie-card">
+                <header class="movie-card-head">
+                    <h2 class="movie-title"><a href="{% url 'movie_detail' movie.pk %}">{{ movie.title }}</a></h2>
+                    {% if movie.avg_rating %}
+                        <span class="ticket">{{ movie.avg_rating|floatformat:1 }}</span>
+                    {% else %}
+                        <span class="ticket ticket-empty">нет оценок</span>
+                    {% endif %}
+                </header>
+
+                <p class="movie-desc">{{ movie.description }}</p>
+
+                <ul class="chips">
+                    <li>{{ movie.release_date|date:"Y" }}</li>
+                    <li>{{ movie.duration }} мин</li>
+                    <li>{{ movie.genre }}</li>
+                    <li>{{ movie.director }}</li>
+                    <li class="chip-age">{{ movie.get_age_rating_display }}</li>
+                </ul>
+
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'toggle_favorite' movie.id %}" class="card-actions">
+                        {% csrf_token %}
+                        {% if movie.id in favorite_ids %}
+                            <button type="submit" class="button-ghost">★ Убрать из избранного</button>
+                        {% else %}
+                            <button type="submit">☆ В избранное</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+            </article>
+        {% empty %}
+            <p class="empty">Ничего не найдено. Попробуйте изменить запрос или сбросить фильтры.</p>
+        {% endfor %}
+    </div>
 {% endblock content %}

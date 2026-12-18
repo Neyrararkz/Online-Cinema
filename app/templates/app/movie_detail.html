@@ -3,46 +3,96 @@
 {% block title %}{{ movie.title }}{% endblock title %}
 
 {% block content %}
-    <a href="{% url 'main' %}">←Назад</a>
-    <h1>{{ movie.title }}</h1>
-    <h2>{{ movie.average_rating|floatformat:1|default:"нет оценок" }}</h2>
-    <p>{{ movie.description }}</p>
-    <p>Год выпуска: {{ movie.release_date }}</p>
-    <p>Продолжительность: {{ movie.duration }} минут</p>
-    <p>Жанр: {{ movie.genre }}</p>
-    <p>Режиссер: {{ movie.director }}</p>
-    <p>{{ movie.get_age_rating_display }}</p>
-    <form method="post" action="{% url 'toggle_favorite' movie.pk %}">
-        {% csrf_token %}
-        <button type="submit">
-            {% if is_favorite %}★ Убрать из избранного{% else %}☆ В избранное{% endif %}
-        </button>
-    </form>
-    <form method="post">
-        {% csrf_token %}
-        {{ form }}
-        <button type="submit">Добавить отзыв</button>
-    </form>
-    <p>{{ error }}</p>
+    <a class="back-link" href="{% url 'main' %}">← Каталог</a>
 
-    <h3>Отзывы:</h3>
-    <form method="get">
-        <select name="order" onchange="this.form.submit()">
-            <option value="">Без сортировки</option>
-            <option value="rating_desc" {% if order == "rating_desc" %}selected{% endif %}>Сначала высокие</option>
-            <option value="rating_asc" {% if order == "rating_asc" %}selected{% endif %}>Сначала низкие</option>
-            <option value="created_at_desc" {% if order == "created_at_desc" %}selected{% endif %}>Сначала новые</option>
-            <option value="created_at_asc" {% if order    == "created_at_asc" %}selected{% endif %}>Сначала старые</option>
-        </select>
-    </form>
-    {% for review in reviews %}
-        <p>{{ review.user.username }}: {{ review.rating }}/10 | {{ review.created_at }}</p>
-        <p>{{ review.text }}</p>
-        {% if user.is_authenticated and review.user == user %}
-            <a href="{% url 'review_edit' review.pk %}">Изменить</a>
-            <a href="{% url 'review_delete' review.pk %}">Удалить</a>
+    <header class="movie-hero">
+        <h1>{{ movie.title }}</h1>
+        {% if movie.average_rating %}
+            <span class="ticket ticket-large">{{ movie.average_rating|floatformat:1 }}</span>
+        {% else %}
+            <span class="ticket ticket-large ticket-empty">нет оценок</span>
         {% endif %}
-    {% empty %}
-        <p>Нет отзывов.</p>
-    {% endfor %}
-{% endblock content %}
+    </header>
+
+    <p class="lead">{{ movie.description }}</p>
+
+    <dl class="facts">
+        <div>
+            <dt>Дата выхода</dt>
+            <dd>{{ movie.release_date|date:"j E Y" }}</dd>
+        </div>
+        <div>
+            <dt>Длительность</dt>
+            <dd>{{ movie.duration }} минут</dd>
+        </div>
+        <div>
+            <dt>Жанр</dt>
+            <dd>{{ movie.genre }}</dd>
+        </div>
+        <div>
+            <dt>Режиссёр</dt>
+            <dd>{{ movie.director }}</dd>
+        </div>
+        <div>
+            <dt>Возраст</dt>
+            <dd>{{ movie.get_age_rating_display }}</dd>
+        </div>
+    </dl>
+
+    <form method="post" action="{% url 'toggle_favorite' movie.pk %}" class="hero-actions">
+        {% csrf_token %}
+        {% if is_favorite %}
+            <button type="submit" class="button-ghost">★ Убрать из избранного</button>
+        {% else %}
+            <button type="submit">☆ В избранное</button>
+        {% endif %}
+    </form>
+
+    <section class="panel review-form">
+        <h2>Ваш отзыв</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form }}
+            <button type="submit">Добавить отзыв</button>
+        </form>
+        {% if error %}
+            <p class="form-message">{{ error }}</p>
+        {% endif %}
+    </section>
+
+    <section>
+        <div class="section-head">
+            <h2>Отзывы</h2>
+            <form method="get" class="sort-form">
+                <select name="order" onchange="this.form.submit()" aria-label="Сортировка отзывов">
+                    <option value="">Без сортировки</option>
+                    <option value="rating_desc" {% if order == "rating_desc" %}selected{% endif %}>Сначала высокие</option>
+                    <option value="rating_asc" {% if order == "rating_asc" %}selected{% endif %}>Сначала низкие</option>
+                    <option value="created_at_desc" {% if order == "created_at_desc" %}selected{% endif %}>Сначала новые</option>
+                    <option value="created_at_asc" {% if order == "created_at_asc" %}selected{% endif %}>Сначала старые</option>
+                </select>
+            </form>
+        </div>
+
+        {% for review in reviews %}
+            <article class="review">
+                <div class="review-head">
+                    <span class="review-author">{{ review.user.username|default:"удалённый пользователь" }}</span>
+                    <span class="ticket ticket-small">{{ review.rating }}/10</span>
+                    <time class="review-date">{{ review.created_at|date:"j E Y, H:i" }}</time>
+                </div>
+                {% if review.text %}
+                    <p class="review-text">{{ review.text }}</p>
+                {% endif %}
+                {% if user.is_authenticated and review.user == user %}
+                    <div class="review-actions">
+                        <a class="button button-ghost" href="{% url 'review_edit' review.pk %}?next={{ request.get_full_path|urlencode }}">Изменить</a>
+                        <a class="button button-danger" href="{% url 'review_delete' review.pk %}?next={{ request.get_full_path|urlencode }}">Удалить</a>
+                    </div>
+                {% endif %}
+            </article>
+        {% empty %}
+            <p class="empty">Отзывов пока нет. Станьте первым, кто оценит этот фильм.</p>
+        {% endfor %}
+    </section>
+{% endblock content %}

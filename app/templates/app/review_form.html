@@ -2,11 +2,17 @@
 {% block title %}Изменить отзыв{% endblock title %}
 
 {% block content %}
-    <h1>Изменить отзыв на «{{ review.movie.title }}»</h1>
-    <form method="post">
-        {% csrf_token %}
-        {{ form }}
-        <button type="submit">Сохранить</button>
-    </form>
-    <a href="{% url 'movie_detail' review.movie.pk %}">Отмена</a>
+    <section class="panel narrow">
+        <h1>Изменить отзыв</h1>
+        <p class="muted">Фильм: {{ review.movie.title }}</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form }}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+            <div class="form-buttons">
+                <button type="submit">Сохранить</button>
+                <a class="button button-ghost" href="{% url 'movie_detail' review.movie.pk %}">Отмена</a>
+            </div>
+        </form>
+    </section>
 {% endblock content %}

@@ -3,7 +3,7 @@
 {% block title %}Вход{% endblock title %}
 
 {% block content %}
-    <div>
+    <div class="panel auth-card">
         <h1>Вход</h1>
 
         <form method="post">
@@ -16,6 +16,6 @@
             <button type="submit">Войти</button>
         </form>
 
-        <p>Еще нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
+        <p class="auth-switch">Ещё нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
     </div>
 {% endblock content %}

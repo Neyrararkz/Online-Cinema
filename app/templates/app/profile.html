@@ -4,37 +4,80 @@
 
 {% block content %}
     <h1>Личный кабинет</h1>
-    <p>Логин: {{ user.username }}</p>
-    <p>Email: {{ user.email|default:"не указан" }}</p>
-    <p>Дата регистрации: {{ user.date_joined|date:"d.m.Y" }}</p>
 
-    <h2>Ваши отзывы</h2>
-    {% for review in reviews %}
-        <p>
-            <a href="{% url 'movie_detail' review.movie.pk %}">{{ review.movie.title }}</a>:
-            {{ review.rating }}/10 | {{ review.created_at }}
-        </p>
-        <p>{{ review.text }}</p>
-        <a href="{% url 'review_edit' review.pk %}">Изменить</a>
-        <a href="{% url 'review_delete' review.pk %}">Удалить</a>
-    {% empty %}
-        <p>Вы ещё не оставили ни одного отзыва.</p>
-    {% endfor %}
+    <section class="panel profile-head">
+        <div class="avatar" aria-hidden="true">{{ user.username|first|upper }}</div>
+        <div class="profile-info">
+            <p class="profile-name">{{ user.username }}</p>
+            <p class="muted">{{ user.email|default:"Email не указан" }}</p>
+            <p class="muted">На сайте с {{ user.date_joined|date:"j E Y" }}</p>
+        </div>
+        <dl class="profile-counts">
+            <div>
+                <dt>Отзывов</dt>
+                <dd>{{ reviews|length }}</dd>
+            </div>
+            <div>
+                <dt>В избранном</dt>
+                <dd>{{ favorites|length }}</dd>
+            </div>
+        </dl>
+    </section>
 
-    <h2>Избранное</h2>
-    {% for movie in favorites %}
-        <p><a href="{% url 'movie_detail' movie.pk %}">{{ movie.title }}</a></p>
-    {% empty %}
-        <p>В избранном пока пусто.</p>
-    {% endfor %}
+    <div class="profile-layout">
+        <section>
+            <h2>Ваши отзывы</h2>
+            {% for review in reviews %}
+                <article class="review">
+                    <div class="review-head">
+                        <a class="review-movie" href="{% url 'movie_detail' review.movie.pk %}">{{ review.movie.title }}</a>
+                        <span class="ticket ticket-small">{{ review.rating }}/10</span>
+                        <time class="review-date">{{ review.created_at|date:"j E Y, H:i" }}</time>
+                    </div>
+                    {% if review.text %}
+                        <p class="review-text">{{ review.text }}</p>
+                    {% endif %}
+                    <div class="review-actions">
+                        <a class="button button-ghost" href="{% url 'review_edit' review.pk %}?next={{ request.get_full_path|urlencode }}">Изменить</a>
+                        <a class="button button-danger" href="{% url 'review_delete' review.pk %}?next={{ request.get_full_path|urlencode }}">Удалить</a>
+                    </div>
+                </article>
+            {% empty %}
+                <p class="empty">
+                    Вы ещё не оставили ни одного отзыва.
+                    <a href="{% url 'main' %}">Выбрать фильм</a>
+                </p>
+            {% endfor %}
+        </section>
 
-    <h2>История просмотров</h2>
-    {% for item in history %}
-        <p>
-            <a href="{% url 'movie_detail' item.movie.pk %}">{{ item.movie.title }}</a>
-            — {{ item.viewed_at }}
-        </p>
-    {% empty %}
-        <p>Вы ещё не открывали ни одного фильма.</p>
-    {% endfor %}
+        <aside class="profile-side">
+            <section class="panel">
+                <h2><a href="{% url 'favorites' %}">Избранные</a></h2>
+                <ul class="side-list">
+                    {% for movie in favorites %}
+                        <li>
+                            <a href="{% url 'movie_detail' movie.pk %}">{{ movie.title }}</a>
+                            <span class="muted">{{ movie.genre }}, {{ movie.release_date|date:"Y" }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="muted">В избранном пока пусто.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="panel">
+                <h2>История просмотра</h2>
+                <ul class="side-list">
+                    {% for item in history %}
+                        <li>
+                            <a href="{% url 'movie_detail' item.movie.pk %}">{{ item.movie.title }}</a>
+                            <time class="muted">{{ item.viewed_at|date:"j E, H:i" }}</time>
+                        </li>
+                    {% empty %}
+                        <li class="muted">Вы ещё не открывали ни одного фильма.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </aside>
+    </div>
 {% endblock content %}

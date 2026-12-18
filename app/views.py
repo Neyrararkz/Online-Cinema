@@ -4,11 +4,12 @@ from .forms import ReviewForm
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.views.decorators.http import require_POST
-from django.db.models import Avg, Q, Count, Max, Min, Sum
+from django.db.models import Avg, Q, Count, Max, Min, Sum, F
 from django.utils import timezone
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import UpdateView, DeleteView
+from django.utils.http import url_has_allowed_host_and_scheme
 
 def register(request):
     if request.method == "POST":
@@ -43,9 +44,10 @@ def main(request):
         )
 
     ordering = {
-            "rating_asc": "avg_rating",
-            "rating_desc": "-avg_rating",
-        }
+        "rating_asc": F("avg_rating").asc(nulls_last=True),
+        "rating_desc": F("avg_rating").desc(nulls_last=True),
+    }
+    
     if rating in ordering:
         movies = movies.order_by(ordering[rating])
     
@@ -64,10 +66,8 @@ def main(request):
     }
     return render(request, 'app/main.html', context)
 
+@login_required
 def movie_detail(request, pk):
-    if not request.user.is_authenticated:
-        return redirect('login')
-
     movie = get_object_or_404(Movie, pk=pk)
     reviews = movie.reviews.all()
 
@@ -76,6 +76,7 @@ def movie_detail(request, pk):
         movie=movie,
         defaults={"viewed_at": timezone.now()},
     )
+
     error = ""
     is_favorite = request.user.is_authenticated and movie.favorited_by.filter(id=request.user.id).exists()
 
@@ -162,6 +163,7 @@ def statistic(request):
         max_rating=Max("rating"),
         min_rating=Min("rating"),
     )
+    
     total_duration = Movie.objects.aggregate(total=Sum("duration"))["total"]
 
     genres = (
@@ -213,13 +215,21 @@ class ReviewUpdateView(LoginRequiredMixin, UpdateView):
         return Review.objects.filter(user=self.request.user)
 
     def get_success_url(self):
+        next_url = self.request.POST.get("next")
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={self.request.get_host()}):
+            return next_url
         return reverse("movie_detail", args=[self.object.movie.pk])
 
 
 class ReviewDeleteView(LoginRequiredMixin, DeleteView):
     model = Review
     template_name = "app/review_confirm_delete.html"
-    success_url = reverse_lazy("profile")
 
     def get_queryset(self):
         return Review.objects.filter(user=self.request.user)
+
+    def get_success_url(self):
+        next_url = self.request.POST.get("next")
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={self.request.get_host()}):
+            return next_url
+        return reverse("movie_detail", args=[self.object.movie.pk])

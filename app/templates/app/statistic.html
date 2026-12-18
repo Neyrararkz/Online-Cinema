@@ -4,43 +4,117 @@
 
 {% block content %}
     <h1>Статистика</h1>
-    <p>Общее количество фильмов: {{ movies_count }}</p>
-    <p>Общее количество отзывов: {{ reviews_count }}</p>
-    <p>Средний рейтинг всех фильмов: {{ avg_rating|floatformat:1|default:"нет оценок" }}</p>
+    <p class="page-intro">Все цифры считаются по фильмам и отзывам, которые сейчас есть в базе.</p>
 
-    <p>Самая высокая оценка: {{ max_rating|default:"нет оценок" }}</p>
-    <p>Самая низкая оценка: {{ min_rating|default:"нет оценок" }}</p>
-    <p>Общая продолжительность всех фильмов: {{ total_duration|default:0 }} минут</p>
+    <div class="stat-tickets">
+        <div class="stat-ticket">
+            <span class="stat-value">{{ movies_count }}</span>
+            <span class="stat-label">фильмов в каталоге</span>
+        </div>
+        <div class="stat-ticket">
+            <span class="stat-value">{{ reviews_count }}</span>
+            <span class="stat-label">отзывов от зрителей</span>
+        </div>
+        <div class="stat-ticket">
+            <span class="stat-value">{{ avg_rating|floatformat:1|default:"—" }}</span>
+            <span class="stat-label">средний рейтинг фильмов</span>
+        </div>
+        <div class="stat-ticket">
+            <span class="stat-value">{{ total_duration|default:0 }}</span>
+            <span class="stat-label">минут кино в каталоге</span>
+        </div>
+    </div>
 
-    {% if top_movie %}
-        <p>Самый высоко оценённый фильм: {{ top_movie.title }} ({{ top_movie.avg_rating|floatformat:1 }})</p>
-        <p>Самый низко оценённый фильм: {{ bottom_movie.title }} ({{ bottom_movie.avg_rating|floatformat:1 }})</p>
-    {% else %}
-        <p>Оценок пока нет.</p>
-    {% endif %}
+    <div class="stat-grid">
+        <section class="panel">
+            <h2>Оценки</h2>
+            <dl class="stat-list">
+                <div>
+                    <dt>Самая высокая оценка</dt>
+                    <dd>{{ max_rating|default:"—" }}</dd>
+                </div>
+                <div>
+                    <dt>Самая низкая оценка</dt>
+                    <dd>{{ min_rating|default:"—" }}</dd>
+                </div>
+                <div>
+                    <dt>В среднем оценок на фильм</dt>
+                    <dd>{{ avg_reviews_per_movie|floatformat:1|default:"—" }}</dd>
+                </div>
+            </dl>
+        </section>
 
-    <p>Среднее количество оценок на фильм: {{ avg_reviews_per_movie|floatformat:1|default:"нет данных" }}</p>
+        <section class="panel">
+            <h2>Фильмы</h2>
+            <dl class="stat-list">
+                {% if top_movie %}
+                    <div>
+                        <dt>Выше всех оценён</dt>
+                        <dd>
+                            <a href="{% url 'movie_detail' top_movie.pk %}">{{ top_movie.title }}</a>
+                            <span class="ticket ticket-small">{{ top_movie.avg_rating|floatformat:1 }}</span>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Ниже всех оценён</dt>
+                        <dd>
+                            <a href="{% url 'movie_detail' bottom_movie.pk %}">{{ bottom_movie.title }}</a>
+                            <span class="ticket ticket-small">{{ bottom_movie.avg_rating|floatformat:1 }}</span>
+                        </dd>
+                    </div>
+                {% endif %}
+                {% if max_reviews_movie %}
+                    <div>
+                        <dt>Больше всего оценок</dt>
+                        <dd>
+                            <a href="{% url 'movie_detail' max_reviews_movie.pk %}">{{ max_reviews_movie.title }}</a>
+                            <span class="count">{{ max_reviews_movie.num_reviews }}</span>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Меньше всего оценок</dt>
+                        <dd>
+                            <a href="{% url 'movie_detail' min_reviews_movie.pk %}">{{ min_reviews_movie.title }}</a>
+                            <span class="count">{{ min_reviews_movie.num_reviews }}</span>
+                        </dd>
+                    </div>
+                {% else %}
+                    <p class="muted">Фильмов пока нет.</p>
+                {% endif %}
+            </dl>
+        </section>
+    </div>
 
-    {% if max_reviews_movie %}
-        <p>Больше всего оценок: {{ max_reviews_movie.title }} ({{ max_reviews_movie.num_reviews }})</p>
-        <p>Меньше всего оценок: {{ min_reviews_movie.title }} ({{ min_reviews_movie.num_reviews }})</p>
-    {% endif %}
-
-    <h2>По жанрам</h2>
-    <table>
-        <tr>
-            <th>Жанр</th>
-            <th>Фильмов</th>
-            <th>Средний рейтинг</th>
-        </tr>
-        {% for genre in genres %}
-            <tr>
-                <td>{{ genre.genre }}</td>
-                <td>{{ genre.movies_in_genre }}</td>
-                <td>{{ genre.genre_avg_rating|floatformat:1|default:"нет оценок" }}</td>
-            </tr>
-        {% empty %}
-            <tr><td colspan="3">Фильмов пока нет.</td></tr>
-        {% endfor %}
-    </table>
-{% endblock content %}
+    <section class="panel">
+        <h2>По жанрам</h2>
+        <table class="genre-table">
+            <thead>
+                <tr>
+                    <th>Жанр</th>
+                    <th>Фильмов</th>
+                    <th>Средний рейтинг</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for genre in genres %}
+                    <tr>
+                        <td>{{ genre.genre }}</td>
+                        <td class="num">{{ genre.movies_in_genre }}</td>
+                        <td>
+                            {% if genre.genre_avg_rating %}
+                                <div class="bar-cell">
+                                    <div class="bar"><span style="width: {% widthratio genre.genre_avg_rating 10 100 %}%"></span></div>
+                                    <span class="num">{{ genre.genre_avg_rating|floatformat:1 }}</span>
+                                </div>
+                            {% else %}
+                                <span class="muted">нет оценок</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3" class="muted">Фильмов пока нет.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock content %}

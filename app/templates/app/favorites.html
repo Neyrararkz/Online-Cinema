@@ -3,14 +3,32 @@
 
 {% block content %}
     <h1>Ваши избранные фильмы</h1>
-    {% for favorite in favorites %}
-        <h2>{{ favorite.title }}</h2>
-        <p>{{ favorite.description }}</p>
-        <form method="post" action="{% url 'toggle_favorite' favorite.pk %}">
-            {% csrf_token %}
-            <button type="submit">★ Удалить из избранного</button>
-        </form>
-    {% empty %}
-        <p>Вы пока не добавили избранных фильмов</p>
-    {% endfor %}
+
+    <div class="movie-list">
+        {% for favorite in favorites %}
+            <article class="movie-card">
+                <header class="movie-card-head">
+                    <h2 class="movie-title"><a href="{% url 'movie_detail' favorite.pk %}">{{ favorite.title }}</a></h2>
+                </header>
+
+                <p class="movie-desc">{{ favorite.description }}</p>
+
+                <ul class="chips">
+                    <li>{{ favorite.release_date|date:"Y" }}</li>
+                    <li>{{ favorite.genre }}</li>
+                    <li class="chip-age">{{ favorite.get_age_rating_display }}</li>
+                </ul>
+
+                <form method="post" action="{% url 'toggle_favorite' favorite.pk %}" class="card-actions">
+                    {% csrf_token %}
+                    <button type="submit" class="button-ghost">★ Удалить из избранного</button>
+                </form>
+            </article>
+        {% empty %}
+            <p class="empty">
+                Вы пока не добавили избранных фильмов.
+                <a href="{% url 'main' %}">Перейти в каталог</a>
+            </p>
+        {% endfor %}
+    </div>
 {% endblock content %}

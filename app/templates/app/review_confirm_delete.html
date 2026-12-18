@@ -2,12 +2,27 @@
 {% block title %}Удалить отзыв{% endblock title %}
 
 {% block content %}
-    <h1>Удалить отзыв?</h1>
-    <p>Фильм: {{ review.movie.title }}, ваша оценка: {{ review.rating }}/10</p>
-    <p>{{ review.text }}</p>
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit">Да, удалить</button>
-    </form>
-    <a href="{% url 'profile' %}">Отмена</a>
+    <section class="panel narrow">
+        <h1>Удалить отзыв?</h1>
+        <p class="muted">Удалённый отзыв нельзя восстановить.</p>
+
+        <article class="review">
+            <div class="review-head">
+                <span class="review-movie">{{ review.movie.title }}</span>
+                <span class="ticket ticket-small">{{ review.rating }}/10</span>
+            </div>
+            {% if review.text %}
+                <p class="review-text">{{ review.text }}</p>
+            {% endif %}
+        </article>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+            <div class="form-buttons">
+                <button type="submit" class="button button-danger">Да, удалить</button>
+                <a class="button button-ghost" href="{% url 'profile' %}">Отмена</a>
+            </div>
+        </form>
+    </section>
 {% endblock content %}

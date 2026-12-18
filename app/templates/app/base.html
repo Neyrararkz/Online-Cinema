@@ -9,21 +9,35 @@
     <link rel="icon" type="image/svg+xml" href="{% static 'app/img/favicon.svg' %}">
 </head>
 <body>
-    {% if user.is_authenticated %}
-        <span>Здравствуйте, <b>{{ user.username }}</b></span>
-        <form action="{% url 'logout' %}" method="post">
-            {% csrf_token %}
-            <button type="submit">Выход</button>
-        </form>
-    {% else %}
-        <span>Вы вошли, как гость</span>
-        <a href="{% url 'login' %}">Вход</a>
-        <a href="{% url 'register' %}">Регистрация</a>
-    {% endif %}
-    <a href="{% url 'main' %}">Каталог фильмов</a>
-    <a href="{% url 'favorites' %}">Избранные</a>
-    <a href="{% url 'statistic' %}">Статистика</a>
-    <a href="{% url 'profile' %}">Личный кабинет</a>
-    {% block content %}{% endblock content %}
+    <header class="site-header">
+        <a class="logo" href="{% url 'main' %}">Онлайн-кинотеатр</a>
+
+        <nav class="site-nav">
+            {% with page=request.resolver_match.url_name %}
+                <a href="{% url 'main' %}" {% if page == 'main' %}aria-current="page"{% endif %}>Каталог фильмов</a>
+                <a href="{% url 'favorites' %}" {% if page == 'favorites' %}aria-current="page"{% endif %}>Избранные</a>
+                <a href="{% url 'statistic' %}" {% if page == 'statistic' %}aria-current="page"{% endif %}>Статистика</a>
+                <a href="{% url 'profile' %}" {% if page == 'profile' %}aria-current="page"{% endif %}>Личный кабинет</a>
+            {% endwith %}
+        </nav>
+
+        <div class="user-box">
+            {% if user.is_authenticated %}
+                <span>Здравствуйте, <b>{{ user.username }}</b></span>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="button button-ghost">Выход</button>
+                </form>
+            {% else %}
+                <span>Вы вошли как гость</span>
+                <a class="button button-ghost" href="{% url 'login' %}">Вход</a>
+                <a class="button" href="{% url 'register' %}">Регистрация</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="page">
+        {% block content %}{% endblock content %}
+    </main>
 </body>
 </html>
