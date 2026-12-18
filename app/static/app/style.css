@@ -1018,3 +1018,28 @@ tbody tr:last-child td {
     color: var(--brass-light);
     text-decoration-color: var(--brass-light);
 }
+
+/* ---------- Вход и регистрация ----------
+   подсказки Django скрыты, ошибки показываются под полем */
+
+.auth-card .helptext {
+    display: none;
+}
+
+.auth-card form > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-card form > div > label {
+    order: 1;
+}
+
+.auth-card form > div > input {
+    order: 2;
+}
+
+.auth-card form > div > .errorlist {
+    order: 3;
+    margin: 0.4rem 0 0;
+}
